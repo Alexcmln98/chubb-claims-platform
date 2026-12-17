@@ -1,0 +1,9 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+node_modules/
+dist/
+.angular/
