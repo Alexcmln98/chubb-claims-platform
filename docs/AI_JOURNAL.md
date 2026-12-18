@@ -7,3 +7,13 @@
 **Why:** Domain rules testable without a DB; one team + 3h build doesn't justify microservices; a new platform shouldn't start on an unsupported runtime.
 **Security:** Build flagged NU1903 – transitive dependency Microsoft.Bcl.Cryptography 10.0.2 has a high-severity CVE.
 Pinned a patched version directly. Treat NuGet Audit warnings as must-fix (insurance = regulated data).
+**Fixed:** Pasted an example snippet above the namespace → 3 compiler errors (CS8956/CS9348/CS0246),
+all from line 1. Learned: fix the first error first; one mistake cascades.
+## Step 4a – Persistence
+**Accepted:** EF Core + SQLite (zero setup); enums stored as strings; unique index for idempotency; Version as concurrency token.
+**Learned:** EF treats a new child with a code-assigned Guid as an existing row (UPDATE instead of INSERT) → ValueGeneratedNever().
+**Shortcut:** EnsureCreated instead of migrations – prod would run EF migrations in the pipeline.
+## Step 4b – Read API
+**Accepted:** DTOs separate from entities; ProblemDetails for all errors (422 rule / 409 conflict / 404 / 500);
+paging with clamped page size; AsNoTracking for reads; OpenAPI as the frontend contract.
+**Challenged:** .NET 9+ template has no Swagger UI anymore – added SwaggerUI package on top of built-in OpenAPI.
