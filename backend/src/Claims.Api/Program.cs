@@ -12,6 +12,9 @@ builder.Services.AddDbContext<ClaimsDbContext>(o =>
 
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));   // "Approved", not 3
+// The OpenAPI generator reads THESE options - keep the contract in sync with real responses
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();

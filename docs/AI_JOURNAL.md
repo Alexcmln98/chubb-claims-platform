@@ -17,3 +17,6 @@ all from line 1. Learned: fix the first error first; one mistake cascades.
 **Accepted:** DTOs separate from entities; ProblemDetails for all errors (422 rule / 409 conflict / 404 / 500);
 paging with clamped page size; AsNoTracking for reads; OpenAPI as the frontend contract.
 **Challenged:** .NET 9+ template has no Swagger UI anymore – added SwaggerUI package on top of built-in OpenAPI.
+**Caught:** OpenAPI showed enums as integer while the API returned strings – contract/implementation mismatch.
+Cause: built-in OpenAPI reads HTTP JSON options, not MVC's AddJsonOptions. Fixed with ConfigureHttpJsonOptions.
+Why it matters: frontend types generated from the contract would have been wrong.
