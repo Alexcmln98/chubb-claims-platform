@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Claims.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,13 @@ public class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) : DbCont
     public DbSet<Claim> Claims => Set<Claim>();
     public DbSet<ClaimActivity> ClaimActivities => Set<ClaimActivity>();
     public DbSet<InformationRequest> InformationRequests => Set<InformationRequest>();
+
+        /// <summary>SQLite stores no time zone. Everything we write is UTC, so mark it UTC when reading back.</summary>
+    protected override void ConfigureConventions(ModelConfigurationBuilder b)
+    {
+        b.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+        b.Properties<DateTime?>().HaveConversion<UtcDateTimeConverter>();
+    }
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -56,3 +64,7 @@ public class ClaimsDbContext(DbContextOptions<ClaimsDbContext> options) : DbCont
         });
     }
 }
+
+public class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
+    v => v,                                          // writing: store as-is (already UTC)
+    v => DateTime.SpecifyKind(v, DateTimeKind.Utc)); // reading: stamp it as UTC
