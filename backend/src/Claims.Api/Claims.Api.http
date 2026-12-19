@@ -1,6 +1,26 @@
-@Claims.Api_HostAddress = http://localhost:5289
+@api = http://localhost:5289
 
-GET {{Claims.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. No token -> expect 401
+GET {{api}}/api/claims
 
-###
+### 2. Login as Aisyah (claimant)
+# @name aisyah
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "aisyah@demo.com", "password": "Passw0rd!" }
+
+### 3. Aisyah's claims -> only HERS, reserve = null
+GET {{api}}/api/claims
+Authorization: Bearer {{aisyah.response.body.token}}
+
+### 4. Login as Jason (SG handler)
+# @name jason
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "jason@demo.com", "password": "Passw0rd!" }
+
+### 5. Jason's claims -> only SG, reserve visible
+GET {{api}}/api/claims
+Authorization: Bearer {{jason.response.body.token}}

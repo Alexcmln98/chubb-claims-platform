@@ -20,3 +20,5 @@ paging with clamped page size; AsNoTracking for reads; OpenAPI as the frontend c
 **Caught:** OpenAPI showed enums as integer while the API returned strings – contract/implementation mismatch.
 Cause: built-in OpenAPI reads HTTP JSON options, not MVC's AddJsonOptions. Fixed with ConfigureHttpJsonOptions.
 Why it matters: frontend types generated from the contract would have been wrong.
+**Caught:** Dates from SQLite came back without 'Z' (Kind=Unspecified) → browsers in UTC+8 would show times 8h off.
+Fixed with a UTC value converter via ConfigureConventions.

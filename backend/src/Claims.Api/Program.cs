@@ -1,3 +1,6 @@
+using Claims.Api.Auth;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using System.Text.Json.Serialization;
 using Claims.Api.Data;
 using Claims.Api.Infrastructure;
@@ -19,6 +22,26 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
 
+// ---------- Auth (JWT, role-based)
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
+          ?? throw new InvalidOperationException("Missing Jwt config");
+builder.Services.AddSingleton(jwt);
+builder.Services.AddSingleton<TokenService>();
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(o =>
+{
+    o.MapInboundClaims = false;   // keep "sub", "role", "name" exactly as we wrote them
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidIssuer = jwt.Issuer,
+        ValidAudience = jwt.Audience,
+        IssuerSigningKey = jwt.Key,
+        RoleClaimType = "role",
+        NameClaimType = "name",
+        ClockSkew = TimeSpan.FromMinutes(1),
+    };
+});
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 // ---------- Create + seed the database on startup
@@ -33,6 +56,8 @@ using (var scope = app.Services.CreateScope())
 app.UseExceptionHandler();                       // 1st: wraps everything after it
 app.MapOpenApi();                                // /openapi/v1.json  = the API contract
 app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "Claims API v1"));   // /swagger = clickable UI
+app.UseAuthentication();   // who are you?  (reads the token)
+app.UseAuthorization();    // are you allowed? (checks [Authorize])
 app.MapControllers();
 app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 
