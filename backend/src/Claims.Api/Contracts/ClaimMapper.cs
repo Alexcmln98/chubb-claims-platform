@@ -24,8 +24,39 @@ public static class ClaimMapper
             c.SubmittedAt, c.DecidedAt, c.ClosedAt, c.UpdatedAt, c.Version,
             c.InformationRequests.OrderBy(r => r.RequestedAt)
                 .Select(r => new InformationRequestDto(r.Id, r.Question, r.RequestedAt, r.Response, r.RespondedAt)).ToList(),
-            c.Activities.Where(a => staff || !a.IsInternal)          // claimants don't see internal notes
+            c.Activities.Where(a => staff || !a.IsInternal)
                 .OrderByDescending(a => a.At).ThenByDescending(a => a.Id)
-                .Select(a => new ActivityDto(a.At, a.ActorName, a.Action, a.Detail)).ToList());
+                .Select(a => new ActivityDto(a.At, a.ActorName, a.Action, a.Detail)).ToList(),
+            AllowedActions(c, viewer));
+    }
+
+    /// <summary>
+    /// Which buttons this user should see. A HINT for the UI only - the domain still
+    /// re-checks every command, so a hacked UI can't bypass the rules.
+    /// </summary>
+    public static IReadOnlyList<string> AllowedActions(Claim c, AppUser u)
+    {
+        var actions = new List<string>();
+        if (u.Role == UserRole.Claimant)
+        {
+            if (u.Id == c.ClaimantId && c.Status == ClaimStatus.AwaitingInformation) actions.Add("respond");
+            return actions;
+        }
+
+        var isManager = u.Role == UserRole.Manager;
+        var isOwner = c.AssignedHandlerId == u.Id;
+        if (c.Status == ClaimStatus.Submitted && c.AssignedHandlerId is null && (isManager || u.Market == c.Market))
+            actions.Add("pickup");
+        if (isManager && c.Status is ClaimStatus.Submitted or ClaimStatus.InReview or ClaimStatus.AwaitingInformation)
+            actions.Add("assign");
+        if (!(isOwner || isManager)) return actions;
+
+        switch (c.Status)
+        {
+            case ClaimStatus.InReview:            actions.AddRange(["requestInfo", "setReserve", "approve", "reject"]); break;
+            case ClaimStatus.AwaitingInformation: actions.AddRange(["setReserve", "reject"]); break;
+            case ClaimStatus.Approved:            actions.Add("settle"); break;
+        }
+        return actions;
     }
 }
