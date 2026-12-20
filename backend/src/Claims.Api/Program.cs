@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Claims.Api.Data;
 using Claims.Api.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Claims.Api.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,14 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<ClaimsDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Claims")));
+
+// ---------- Messaging: outbox -> bus -> consumers
+var messaging = builder.Configuration.GetSection("Messaging").Get<MessagingOptions>() ?? new MessagingOptions();
+builder.Services.AddSingleton(messaging);
+builder.Services.AddSingleton<IEventPublisher, InMemoryEventBus>();   // Step 6b: Kafka option
+builder.Services.AddScoped<NotificationProjector>();
+builder.Services.AddHostedService<OutboxPublisher>();
+builder.Services.AddHostedService<NotificationConsumer>();
 
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));   // "Approved", not 3

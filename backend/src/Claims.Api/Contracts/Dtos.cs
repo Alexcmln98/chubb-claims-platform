@@ -55,3 +55,5 @@ public record SetReserveRequest([Range(0, 100_000_000)] decimal Amount, [MaxLeng
 public record ApproveRequest([Range(0.01, 100_000_000)] decimal Amount, [MaxLength(1000)] string? Note);
 public record RejectRequest([Required, MaxLength(1000)] string Reason);
 public record SettleRequest([Required, MaxLength(100)] string PaymentReference);
+// ---------- Notifications
+public record NotificationDto(Guid Id, Guid ClaimId, string ClaimNumber, string Message, DateTime CreatedAt, bool IsRead);

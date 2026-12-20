@@ -89,5 +89,10 @@ public static class SeedData
 
         db.Claims.AddRange(c1, c2, c3, c4, c5, c6, c7);
         await db.SaveChangesAsync();
+
+        // Seeded history shouldn't trigger notifications on first start - mark it as already published.
+        var seededAt = clock.GetUtcNow().UtcDateTime;
+        foreach (var m in db.Outbox) m.PublishedAt = seededAt;
+        await db.SaveChangesAsync();
     }
 }

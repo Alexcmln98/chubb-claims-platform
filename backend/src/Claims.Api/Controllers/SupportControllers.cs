@@ -43,3 +43,29 @@ public class StaffController(ClaimsDbContext db) : ControllerBase
             u.Market, u.AuthorityLimit, openCounts.FirstOrDefault(x => x.Key == u.Id)?.Count ?? 0));
     }
 }
+[ApiController]
+[Route("api/notifications")]
+[Authorize]
+public class NotificationsController(ClaimsDbContext db, TimeProvider clock) : ControllerBase
+{
+    /// <summary>Latest notifications for the signed-in user.</summary>
+    [HttpGet]
+    public async Task<IEnumerable<NotificationDto>> List([FromQuery] bool unreadOnly = false, CancellationToken ct = default)
+    {
+        var id = User.UserId();
+        var q = db.Notifications.Where(n => n.UserId == id);
+        if (unreadOnly) q = q.Where(n => n.ReadAt == null);
+        var list = await q.OrderByDescending(n => n.CreatedAt).Take(50).ToListAsync(ct);
+        return list.Select(n => new NotificationDto(n.Id, n.ClaimId, n.ClaimNumber, n.Message, n.CreatedAt, n.ReadAt != null));
+    }
+
+    [HttpPost("read-all")]
+    public async Task<IActionResult> ReadAll(CancellationToken ct)
+    {
+        var id = User.UserId();
+        var now = clock.GetUtcNow().UtcDateTime;
+        await db.Notifications.Where(n => n.UserId == id && n.ReadAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.ReadAt, now), ct);
+        return NoContent();
+    }
+}
