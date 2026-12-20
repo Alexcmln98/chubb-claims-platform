@@ -22,3 +22,6 @@ Cause: built-in OpenAPI reads HTTP JSON options, not MVC's AddJsonOptions. Fixed
 Why it matters: frontend types generated from the contract would have been wrong.
 **Caught:** Dates from SQLite came back without 'Z' (Kind=Unspecified) → browsers in UTC+8 would show times 8h off.
 Fixed with a UTC value converter via ConfigureConventions.
+
+**Debugged:** Submit returned 400 → inspected inputs → $pol was empty. Windows PowerShell 5.1 passes a JSON array
+as one object through the pipeline; wrapping the call in () unrolls it. Bug was in the test script, not the API.
