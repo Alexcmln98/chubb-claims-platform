@@ -25,3 +25,18 @@ Fixed with a UTC value converter via ConfigureConventions.
 
 **Debugged:** Submit returned 400 → inspected inputs → $pol was empty. Windows PowerShell 5.1 passes a JSON array
 as one object through the pipeline; wrapping the call in () unrolls it. Bug was in the test script, not the API.
+## Step 6b – Kafka
+**Accepted:** Kafka behind IEventPublisher; config switch InMemory/Kafka; key = ClaimId → per-claim ordering (verified: all events of one claim on partition 1).
+**Accepted:** Producer acks=all + idempotence; consumer manual commit after handling (at-least-once) + DLQ after 3 tries.
+**Observed:** With Kafka down, the API kept accepting claims; events waited in the outbox and drained on recovery.
+**Fixed:** docker-compose.yml/.gitignore accidentally moved into docs/; appsetting.Kafka.json typo meant Kafka config silently not loaded.
+## Step 7 – Dashboards
+**Decision:** Exposure = sum of reserves on open claims, reported PER CURRENCY (no FX source → no fake regional total).
+**Decision:** Workload = unassigned, SLA breaches (>2d), ageing, per-handler load and decision speed.
+**Shortcut:** computed on read, sums in memory (SQLite can't aggregate decimals) → at scale: read model from Kafka events (CQRS).
+## Step 8 – Integration tests
+**Result:** 21/21 green in ~9s (domain + API).
+**Accepted:** WebApplicationFactory, temp SQLite per run, in-memory bus (no Docker needed for tests).
+**Accepted:** Race test with Task.WhenAll; async notification asserted by polling (eventual consistency).
+**Fixed:** EF warned about SingleQuery with two collection Includes (cartesian explosion) → AsSplitQuery.
+**Fixed:** Build failed with "file locked by Claims.Api" → stop the running API before building on Windows.
