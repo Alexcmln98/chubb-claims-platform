@@ -83,3 +83,5 @@ tr.breach td { background: #fff5f5; }
 .login { max-width: 980px; margin: 60px auto; display: grid; grid-template-columns: 360px 1fr; gap: 20px; padding: 0 20px; }
 .login form { display: flex; flex-direction: column; }
 @media (max-width: 800px) { .login { grid-template-columns: 1fr; } }
+/* Angular drops whitespace-only gaps between tags, so space timeline parts with CSS */
+.timeline li > .muted:first-child { margin-right: 8px; }

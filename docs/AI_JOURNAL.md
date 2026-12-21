@@ -40,3 +40,8 @@ as one object through the pipeline; wrapping the call in () unrolls it. Bug was 
 **Accepted:** Race test with Task.WhenAll; async notification asserted by polling (eventual consistency).
 **Fixed:** EF warned about SingleQuery with two collection Includes (cartesian explosion) → AsSplitQuery.
 **Fixed:** Build failed with "file locked by Claims.Api" → stop the running API before building on Windows.
+## Step 9b – Claimant pages
+**Decision:** One shared ClaimPage for both audiences; buttons come from server allowedActions, staff-only fields arrive null → UI has no business rules.
+**Accepted:** Reactive form; claim type derived from the chosen policy; max date = today (mirrors domain rule).
+**Accepted:** Idempotency key generated once per form → double-click/retry returns the same claim.
+**Accepted:** 409 → show message + reload latest; every command returns fresh server state.

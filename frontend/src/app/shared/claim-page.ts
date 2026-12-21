@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, OnChanges, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -8,7 +8,7 @@ import { AuthService } from '../core/auth.service';
 import { errorMessage } from '../core/http';
 import { ClaimAction, ClaimDetail, Handler } from '../core/models';
 import { NotificationService } from '../core/notification.service';
-import { StatusBadge } from './ui';
+import { MoneyPipe, StatusBadge } from './ui';
 
 /**
  * One claim page for both audiences. What you can DO is driven entirely by `allowedActions`
@@ -17,7 +17,7 @@ import { StatusBadge } from './ui';
  */
 @Component({
   selector: 'app-claim-page',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, StatusBadge],
+  imports: [MoneyPipe, DatePipe, FormsModule, RouterLink, StatusBadge],
   template: `
     <a [routerLink]="backLink()" class="link">← Back</a>
     @if (error()) { <p class="error">{{ error() }} <button class="link" (click)="load()">Reload</button></p> }
@@ -40,17 +40,17 @@ import { StatusBadge } from './ui';
             <dt>Date</dt><dd>{{ c.incidentDate | date: 'd MMM y' }}</dd>
             <dt>Location</dt><dd>{{ c.incidentLocation }}</dd>
             <dt>What happened</dt><dd>{{ c.description }}</dd>
-            <dt>Estimated loss</dt><dd>{{ c.estimatedLoss | currency: c.currency : 'code' }}</dd>
+            <dt>Estimated loss</dt><dd>{{ c.estimatedLoss | money: c.currency }}</dd>
           </dl>
         </section>
         <section class="card">
           <h3>Financials</h3>
           <dl>
-            <dt>Sum insured</dt><dd>{{ c.sumInsured | currency: c.currency : 'code' }}</dd>
-            <dt>Excess</dt><dd>{{ c.excess | currency: c.currency : 'code' }}</dd>
-            @if (c.reserve !== null) { <dt>Reserve (outstanding)</dt><dd><strong>{{ c.reserve | currency: c.currency : 'code' }}</strong></dd> }
-            @if (c.approvedAmount !== null) { <dt>Approved</dt><dd>{{ c.approvedAmount | currency: c.currency : 'code' }}</dd> }
-            @if (c.paidAmount !== null) { <dt>Paid</dt><dd>{{ c.paidAmount | currency: c.currency : 'code' }} (ref {{ c.paymentReference }})</dd> }
+            <dt>Sum insured</dt><dd>{{ c.sumInsured | money: c.currency }}</dd>
+            <dt>Excess</dt><dd>{{ c.excess | money: c.currency }}</dd>
+            @if (c.reserve !== null) { <dt>Reserve (outstanding)</dt><dd><strong>{{ c.reserve | money: c.currency }}</strong></dd> }
+            @if (c.approvedAmount !== null) { <dt>Approved</dt><dd>{{ c.approvedAmount | money: c.currency }}</dd> }
+            @if (c.paidAmount !== null) { <dt>Paid</dt><dd>{{ c.paidAmount | money: c.currency }} (ref {{ c.paymentReference }})</dd> }
             @if (c.decisionReason) { <dt>Decision note</dt><dd>{{ c.decisionReason }}</dd> }
           </dl>
         </section>
@@ -110,7 +110,7 @@ import { StatusBadge } from './ui';
               <input class="grow" [(ngModel)]="form.note" placeholder="Note to claimant (optional)" />
               <button class="ok" [disabled]="busy() || !form.amount" (click)="run(api.approve(c.id, form.amount!, form.note))">Approve</button>
             </div>
-            <p class="muted small">Your authority limit: {{ auth.user()?.authorityLimit | currency: c.currency : 'code' }}</p>
+            <p class="muted small">Your authority limit: {{ auth.user()?.authorityLimit | money: c.currency }}</p>
           }
           @if (can('reject')) {
             <div class="row">

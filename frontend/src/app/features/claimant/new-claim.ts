@@ -1,16 +1,15 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { errorMessage } from '../../core/http';
 import { Policy } from '../../core/models';
-import { newKey } from '../../shared/ui';
+import { MoneyPipe, newKey } from '../../shared/ui';
 
 @Component({
   selector: 'app-new-claim',
-  imports: [ReactiveFormsModule, CurrencyPipe],
+  imports: [MoneyPipe, ReactiveFormsModule],
   template: `
     <h2>Report an incident</h2>
     <form class="card form" [formGroup]="form" (ngSubmit)="submit()">
@@ -23,7 +22,7 @@ import { newKey } from '../../shared/ui';
         </select>
       </label>
       @if (selected(); as p) {
-        <p class="muted small">Covered up to {{ p.sumInsured | currency: p.currency : 'code' }}, excess {{ p.excess | currency: p.currency : 'code' }}.</p>
+        <p class="muted small">Covered up to {{ p.sumInsured | money: p.currency }}, excess {{ p.excess | money: p.currency }}.</p>
       }
       <label>Date of incident <input type="date" formControlName="incidentDate" [max]="today" /></label>
       <label>Where did it happen? <input formControlName="incidentLocation" maxlength="200" /></label>
