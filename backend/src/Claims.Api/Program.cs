@@ -17,7 +17,10 @@ builder.Services.AddDbContext<ClaimsDbContext>(o =>
 // ---------- Messaging: outbox -> bus -> consumers
 var messaging = builder.Configuration.GetSection("Messaging").Get<MessagingOptions>() ?? new MessagingOptions();
 builder.Services.AddSingleton(messaging);
-builder.Services.AddSingleton<IEventPublisher, InMemoryEventBus>();   // Step 6b: Kafka option
+if (messaging.UseKafka)
+    builder.Services.AddSingleton<IEventPublisher, KafkaEventPublisher>();
+else
+    builder.Services.AddSingleton<IEventPublisher, InMemoryEventBus>();
 builder.Services.AddScoped<NotificationProjector>();
 builder.Services.AddHostedService<OutboxPublisher>();
 builder.Services.AddHostedService<NotificationConsumer>();
