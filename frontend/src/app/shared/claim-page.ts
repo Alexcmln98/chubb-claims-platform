@@ -181,7 +181,8 @@ export class ClaimPage implements OnChanges {
       error: e => {
         this.actionError.set(errorMessage(e));
         this.busy.set(false);
-        if (e?.status === 409) this.load(); // someone else changed it - show the latest
+                // 409 = concurrent edit, 422 = rule broken (often because the claim moved on) -> show the latest state
+        if (e?.status === 409 || e?.status === 422) this.load();
       },
     });
   }

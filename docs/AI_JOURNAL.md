@@ -45,3 +45,9 @@ as one object through the pipeline; wrapping the call in () unrolls it. Bug was 
 **Accepted:** Reactive form; claim type derived from the chosen policy; max date = today (mirrors domain rule).
 **Accepted:** Idempotency key generated once per form → double-click/retry returns the same claim.
 **Accepted:** 409 → show message + reload latest; every command returns fresh server state.
+## Step 10 – Staff pages
+**Decision:** Staff reuse the same ClaimPage – allowedActions turns on pick up / reserve / approve / reject / settle.
+**Decision:** Queue defaults to Unassigned, oldest first, SLA breaches in red; manager-only market filter (backend enforces scoping).
+**Decision:** Dashboard loads workload + exposure in parallel (forkJoin); exposure tiles per currency.
+**Fixed:** Angular currency pipe printed "MYR60,000.00" → MoneyPipe ("MYR 60,000.00", currency mandatory).
+**Fixed:** Angular strips whitespace between tags → timeline date glued to action; fixed with CSS margin.
