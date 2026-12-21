@@ -51,3 +51,5 @@ as one object through the pipeline; wrapping the call in () unrolls it. Bug was 
 **Decision:** Dashboard loads workload + exposure in parallel (forkJoin); exposure tiles per currency.
 **Fixed:** Angular currency pipe printed "MYR60,000.00" → MoneyPipe ("MYR 60,000.00", currency mandatory).
 **Fixed:** Angular strips whitespace between tags → timeline date glued to action; fixed with CSS margin.
+**Tested live:** Raj vs Mei Ling pick-up race in two browsers → Mei Ling got 422 "already assigned to Raj Kumar".
+**Fixed:** her page stayed stale (only 409 triggered reload) → reload on 409 OR 422.
