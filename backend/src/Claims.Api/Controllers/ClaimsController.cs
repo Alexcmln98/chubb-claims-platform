@@ -75,6 +75,7 @@ public class ClaimsController(ClaimsDbContext db, TimeProvider clock) : Controll
         if (!string.IsNullOrWhiteSpace(idempotencyKey))
         {
             var existing = await db.Claims.Include(c => c.Activities).Include(c => c.InformationRequests)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(c => c.ClaimantId == me.Id && c.SubmissionKey == idempotencyKey, ct);
             if (existing is not null) return Ok(existing.ToDetail(me));
         }
