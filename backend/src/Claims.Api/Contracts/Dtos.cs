@@ -57,3 +57,22 @@ public record RejectRequest([Required, MaxLength(1000)] string Reason);
 public record SettleRequest([Required, MaxLength(100)] string PaymentReference);
 // ---------- Notifications
 public record NotificationDto(Guid Id, Guid ClaimId, string ClaimNumber, string Message, DateTime CreatedAt, bool IsRead);
+
+// ---------- Dashboards
+public record MoneyByCurrency(string Currency, decimal Amount);
+
+public record HandlerWorkloadDto(Guid HandlerId, string HandlerName, string? Market, int Open, int InReview,
+    int AwaitingInformation, int ApprovedUnpaid, int OldestOpenDays, IReadOnlyList<MoneyByCurrency> Reserve,
+    int ClosedLast30Days, double? AvgDaysToDecision);
+
+public record AgeingBucketDto(string Bucket, int Count);
+
+public record WorkloadDto(int Unassigned, int SlaBreaches, int OldestUnassignedDays,
+    IReadOnlyDictionary<string, int> ByStatus, IReadOnlyList<AgeingBucketDto> Ageing,
+    IReadOnlyList<HandlerWorkloadDto> Handlers);
+
+public record ExposureLineDto(string Market, ClaimType Type, string Currency, int OpenClaims,
+    decimal OutstandingReserve, decimal ApprovedUnpaid);
+
+public record ExposureDto(DateTime AsAt, IReadOnlyList<MoneyByCurrency> TotalByCurrency,
+    IReadOnlyList<ExposureLineDto> Lines, IReadOnlyList<ClaimSummaryDto> LargestOpen);
